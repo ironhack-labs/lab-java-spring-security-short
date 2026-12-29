@@ -576,3 +576,46 @@ git push origin <branch_name>
 ```
 
 </details>
+
+
+---
+
+## Solution notes
+
+Blog content management system with Spring Boot, Spring Data JPA (H2 in-memory database) and Spring Security (HTTP Basic).
+
+### Run
+
+```
+mvnw spring-boot:run
+```
+
+The tables `author` and `post` are created on startup and filled with the data from the lab.
+
+### Routes and access
+
+| Method | Route | Access |
+|---|---|---|
+| GET | `/posts`, `/posts/{id}` (post with its author) | Public |
+| GET | `/authors`, `/authors/{id}` | Public |
+| POST | `/posts`, `/authors` | Admin only |
+| PUT | `/posts/{id}`, `/authors/{id}` | Admin only |
+| DELETE | `/posts/{id}`, `/authors/{id}` | Admin only |
+
+Response codes: `401` without valid credentials, `403` for a logged-in user without the `ADMIN` role, `404` for a missing resource, `400` for invalid input and `409` when deleting an author that still has posts.
+
+### Demo accounts (in memory)
+
+| User | Password | Role |
+|---|---|---|
+| `admin` | `admin123` | `ADMIN` |
+| `reader` | `reader123` | `USER` (cannot change anything) |
+
+These are lab-only values. Set the environment variables `BLOG_ADMIN_PASSWORD` and `BLOG_USER_PASSWORD` to override them. Passwords are stored hashed with BCrypt.
+
+### Example requests
+
+```
+curl http://localhost:8080/posts
+curl -u admin:admin123 -X POST http://localhost:8080/authors -H "Content-Type: application/json" -d "{\"name\":\"New Author\"}"
+```
